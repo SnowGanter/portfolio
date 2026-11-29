@@ -1,6 +1,6 @@
-import { createDesignPhysics, canAnimate, clamp, CLICK_IMPULSE, MAX_TRANSLATION, MAX_SWING, REST_TILT_BOUND } from './design-physics.js?v=fede8328674f';
-import { createDesignWord, getDesignFraming } from './design-geometry.js?v=fede8328674f';
-import { createDesignGlass } from './design-glass.js?v=fede8328674f';
+import { createDesignPhysics, canAnimate, clamp, CLICK_IMPULSE, MAX_TRANSLATION, MAX_SWING, REST_TILT_BOUND } from './design-physics.js?v=d325af1805de';
+import { createDesignWord, getDesignFraming } from './design-geometry.js?v=d325af1805de';
+import { createDesignGlass } from './design-glass.js?v=d325af1805de';
 
 const stage = document.querySelector('[data-design-stage]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -43,8 +43,8 @@ async function initialize(stage) {
     const probe = document.createElement('canvas').getContext('webgl2');
     if (!probe) return fallback();
     probe.getExtension('WEBGL_lose_context')?.loseContext();
-    const [THREE, C] = await Promise.all([import('./vendor/three.js?v=fede8328674f'), import('./vendor/cannon.js?v=fede8328674f')]);
-    const response = await fetch(new URL('./fonts/design.typeface.json?v=fede8328674f', import.meta.url), { signal: AbortSignal.timeout(12000) });
+    const [THREE, C] = await Promise.all([import('./vendor/three.js?v=d325af1805de'), import('./vendor/cannon.js?v=d325af1805de')]);
+    const response = await fetch(new URL('./fonts/design.typeface.json?v=d325af1805de', import.meta.url), { signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw new Error('Font unavailable');
     const font = new THREE.FontLoader().parse(await response.json());
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
