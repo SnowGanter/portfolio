@@ -2,6 +2,22 @@
   'use strict';
   const root=document.querySelector('[data-amazon-page]');
   if(!root)return;
+  // The owner asked for a quiet default: product films start at 10% volume until the visitor changes it.
+  // Product films autoplay muted while on screen (browsers only allow muted autoplay) and pause off screen;
+  // reduced-motion visitors start them by hand. Unmuting starts at 10% volume.
+  const calm=window.matchMedia('(prefers-reduced-motion: reduce)');
+  for(const film of root.querySelectorAll('[data-amazon-film]')){
+    film.volume=0.1;
+    film.addEventListener('volumechange',()=>{if(!film.muted&&!film.dataset.heard){film.dataset.heard='1';film.volume=0.1;}});
+    if(film.hasAttribute('data-gallery-film'))continue;
+    let userPaused=false,auto=false;
+    film.addEventListener('pause',()=>{if(!auto&&document.visibilityState==='visible')userPaused=true;auto=false;});
+    film.addEventListener('play',()=>{userPaused=false;});
+    new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting&&entry.intersectionRatio>=0.4){if(!calm.matches&&!userPaused&&film.paused){film.muted=film.muted||!film.dataset.heard;film.play().catch(()=>{});}}
+      else if(!film.paused){auto=true;film.pause();}
+    },{threshold:[0,0.4]}).observe(film);
+  }
   // The mobile hero uses a selected product photograph, not a shrunken desktop banner.
   // Keep the native full-view link and the enhanced gallery aligned with the visible source.
   const mobileArtQuery=window.matchMedia('(max-width:700px)');
@@ -23,11 +39,25 @@
   const lookChoices=[...root.querySelectorAll('[data-amazon-look]')];
   const image=root.querySelector('[data-amazon-image]');
   let active=0,request=0;
+  // Video thumbnail: the product film plays in the main gallery window; any photo thumbnail brings the photo back.
+  const filmThumb=root.querySelector('[data-amazon-film-thumb]');
+  const galleryFilm=root.querySelector('[data-gallery-film]');
+  const mainLink=gallery?.querySelector('.am-main-image');
+  function showFilm(on){
+    if(!filmThumb||!galleryFilm)return;
+    filmThumb.setAttribute('aria-pressed',String(on));
+    galleryFilm.hidden=!on;if(mainLink)mainLink.hidden=on;
+    const caption=gallery.querySelector('.am-image-caption');if(caption)caption.hidden=on;
+    if(on){thumbs.forEach(link=>link.setAttribute('aria-current','false'));galleryFilm.play().catch(()=>{});}
+    else if(!galleryFilm.paused)galleryFilm.pause();
+  }
+  filmThumb?.addEventListener('click',()=>showFilm(true));
   function show(index) {
     if(!frames[index]||!image)return;
+    showFilm(false);
     active=index;const frame=frames[index];
     thumbs.forEach((link,i)=>link.setAttribute('aria-current',String(i===index)));
-    for(const link of gallery.querySelectorAll('[data-open-frame]')){
+    for(const link of gallery.querySelectorAll('.am-gallery-main [data-open-frame]')){   // not the '+N' tile
       link.dataset.openFrame=String(index);link.href=frame.href;
     }
     image.alt=frame.querySelector('img').alt;
@@ -46,7 +76,8 @@
     thumb.addEventListener('keydown',event=>{
       if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
       event.preventDefault();
-      const index=event.key==='Home'?0:event.key==='End'?thumbs.length-1:(active+(['ArrowLeft','ArrowUp'].includes(event.key)?-1:1)+thumbs.length)%thumbs.length;
+      const shown=thumbs.filter(link=>!link.hidden).length;   // only the visible thumbnails take focus
+      const index=event.key==='Home'?0:event.key==='End'?shown-1:(Math.min(active,shown-1)+(['ArrowLeft','ArrowUp'].includes(event.key)?-1:1)+shown)%shown;
       show(index);thumbs[index].focus();
     });
   }

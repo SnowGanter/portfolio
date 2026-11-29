@@ -500,3 +500,17 @@
   .am-product-premium .am-premium-faq details p { font-size: 15px; }
   .am-product-brand .am-brand-card { flex-basis: 275px; min-height: 340px; }
 }
+
+/* Premium video module: 5-second product film (owner: players start at 10% volume). */
+.am-premium-video { display: grid; gap: 12px; margin: 34px 0; }
+.am-premium-video h3 { margin: 0; font-size: 24px; color: var(--campaign-ink, #0f1111); }
+.am-premium-video video { width: 100%; height: auto; aspect-ratio: 16/9; background: #111; display: block; }
+.am-premium-video p { margin: 0; font-size: 13px; color: #565959; max-width: 860px; }
+
+/* Gallery: six thumbnails, a video thumbnail and a '+N' tile (the rest opens in the viewer). */
+.am-thumb[hidden] { display: none; }
+.am-thumb--video, .am-thumb--more { position: relative; padding: 0; cursor: pointer; font: 700 13px/1 Arial, sans-serif; color: #0f1111; text-decoration: none; }
+.am-thumb--video span { position: absolute; inset: auto; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgb(0 0 0 / .62); color: #fff; font-size: 10px; padding-left: 2px; }
+.am-thumb--video[aria-pressed="true"] { border: 2px solid #007185; box-shadow: 0 0 3px 2px #00718528; }
+.am-gallery-film { width: 100%; height: auto; aspect-ratio: 16/9; background: #111; display: block; }
+.am-gallery-film[hidden] { display: none; }
