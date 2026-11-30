@@ -1,4 +1,4 @@
-import {normalizeEtsyState,selectEtsyDesigns,etsyStateQuery} from './etsy-state.js?v=5bcb7e74bfb2';
+import {normalizeEtsyState,selectEtsyDesigns,etsyStateQuery} from './etsy-state.js?v=a05a4a931af6';
 
 const root = document.querySelector('[data-etsy-page]');
 if (root) {
